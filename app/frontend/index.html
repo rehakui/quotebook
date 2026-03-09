@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>QuoteBook</title>
+</head>
+<body>
+  <h1>QuoteBook</h1>
+
+  <button onclick="loadQuotes()">名言を取得</button>
+
+  <ul id="quoteList"></ul>
+
+  <hr>
+
+  <h2>名言追加</h2>
+  <input id="textInput" placeholder="名言" />
+  <input id="authorInput" placeholder="著者" />
+  <button onclick="createQuote()">追加</button>
+
+  <p id="msg"></p>
+
+  <script>
+    const API_BASE = "http://127.0.0.1:8000";
+
+    async function loadQuotes() {
+      const list = document.getElementById("quoteList");
+      list.innerHTML = "<li>読み込み中...</li>";
+
+      const response = await fetch(`${API_BASE}/quotes`);
+      const quotes = await response.json();
+
+      list.innerHTML = "";
+
+      if (quotes.length === 0) {
+        list.innerHTML = "<li>まだ名言がありません</li>";
+        return;
+      }
+
+      quotes.forEach(quote => {
+        const li = document.createElement("li");
+        li.textContent = `"${quote.text}" - ${quote.author}`;
+        list.appendChild(li);
+      });
+    }
+
+    async function createQuote() {
+      const text = document.getElementById("textInput").value.trim();
+      const author = document.getElementById("authorInput").value.trim();
+      const msg = document.getElementById("msg");
+
+      if (!text || !author) {
+        msg.textContent = "名言と著者を入力してください";
+        return;
+      }
+
+      const response = await fetch(`${API_BASE}/quotes`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ text, author })
+      });
+
+      if (!response.ok) {
+        msg.textContent = "追加失敗";
+        return;
+      }
+
+      msg.textContent = "追加しました ✅";
+
+      document.getElementById("textInput").value = "";
+      document.getElementById("authorInput").value = "";
+
+      loadQuotes();
+    }
+  </script>
+</body>
+</html>
