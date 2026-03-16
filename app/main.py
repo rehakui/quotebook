@@ -3,7 +3,6 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
 from sqlalchemy import select
 from pydantic import BaseModel
-
 from .database import Base, engine, SessionLocal
 from .models import Quote
 
